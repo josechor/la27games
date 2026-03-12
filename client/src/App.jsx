@@ -3,10 +3,12 @@ import { AuthProvider, AuthContext } from './context/AuthContext'
 import { SocketProvider } from './context/SocketContext'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
+import { LobbyPage } from './pages/LobbyPage'
 
 function AppContent() {
   const { user, token, loading, isAuthenticated, me } = useContext(AuthContext)
   const [currentPage, setCurrentPage] = useState(window.location.pathname)
+  const [currentGame, setCurrentGame] = useState(null)
 
   useEffect(() => {
     if (token && !user && !loading) {
@@ -27,6 +29,12 @@ function AppContent() {
     setCurrentPage(path)
   }
 
+  const handleLogout = () => {
+    localStorage.removeItem('token')
+    setCurrentGame(null)
+    navigate('/login')
+  }
+
   // Si no está autenticado, mostrar login/register
   if (!isAuthenticated || !user) {
     return (
@@ -40,35 +48,27 @@ function AppContent() {
     )
   }
 
-  // Si está autenticado, mostrar el dashboard
+  // Si está autenticado, mostrar el lobby o juego
   return (
     <SocketProvider token={token} userId={user.id}>
-      <div className="min-h-screen bg-gray-900 text-white">
-        <nav className="bg-gray-800 border-b border-gray-700 p-4">
-          <div className="max-w-7xl mx-auto flex justify-between items-center">
-            <h1 className="text-2xl font-bold">La27Games</h1>
-            <div className="flex items-center space-x-4">
-              <span className="text-gray-400">Hola, {user.username}</span>
-              <button
-                onClick={() => {
-                  localStorage.removeItem('token')
-                  window.location.href = '/login'
-                }}
-                className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg transition"
-              >
-                Salir
-              </button>
-            </div>
-          </div>
-        </nav>
-        <div className="flex items-center justify-center min-h-[calc(100vh-60px)]">
+      {currentGame ? (
+        // Aquí irá el componente del juego (Paso 7)
+        <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">
           <div className="text-center">
-            <h2 className="text-4xl font-bold mb-4">Bienvenido a La27Games</h2>
-            <p className="text-xl text-gray-400 mb-4">Próximamente: Lobby y Tic-Tac-Toe</p>
-            <p className="text-gray-500">Conectado en Socket.io ✅</p>
+            <h1 className="text-4xl font-bold mb-4">Juego en progreso</h1>
+            <p className="text-gray-400 mb-4">Game ID: {currentGame.gameId}</p>
+            <p className="text-gray-400">Room Code: {currentGame.roomCode}</p>
+            <button
+              onClick={() => setCurrentGame(null)}
+              className="mt-6 bg-red-600 hover:bg-red-700 px-6 py-2 rounded-lg transition"
+            >
+              Volver al Lobby
+            </button>
           </div>
         </div>
-      </div>
+      ) : (
+        <LobbyPage onGameStart={setCurrentGame} />
+      )}
     </SocketProvider>
   )
 }

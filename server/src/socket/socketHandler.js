@@ -16,22 +16,45 @@ export const setupSocketIO = (io) => {
       console.log(`🔐 Usuario ${userId} autenticado`)
     })
 
+    // Evento: Obtener salas disponibles
+    socket.on('room:getAvailable', (data, callback) => {
+      try {
+        const games = Game.getRoomGames()
+        callback({
+          success: true,
+          games: games.map(game => ({
+            id: game.id,
+            roomCode: game.room_code,
+            gameType: game.game_type,
+            status: game.status,
+            players: {
+              player1: game.player1_id,
+              player2: game.player2_id
+            }
+          }))
+        })
+      } catch (err) {
+        console.error('Error obteniendo salas:', err)
+        callback({ success: false, error: 'Error obteniendo salas' })
+      }
+    })
+
     // Evento: Crear nueva sala
     socket.on('room:create', (userId, callback) => {
       try {
-        const game = Game.create(userId, 'tic-tac-toe')
+        const game = Game.create(socket.userId || userId, 'tic-tac-toe')
         const roomCode = game.room_code
 
         activeRooms.set(roomCode, {
           gameId: game.id,
-          player1Id: userId,
+          player1Id: socket.userId || userId,
           player2Id: null,
           status: 'waiting',
           gameState: null
         })
 
         socket.join(roomCode)
-        console.log(`🎮 Sala creada: ${roomCode} por usuario ${userId}`)
+        console.log(`🎮 Sala creada: ${roomCode} por usuario ${socket.userId || userId}`)
 
         callback({
           success: true,
@@ -46,7 +69,7 @@ export const setupSocketIO = (io) => {
 
         io.to(roomCode).emit('room:updated', {
           roomCode,
-          player1Id: userId,
+          player1Id: socket.userId || userId,
           player2Id: null,
           status: 'waiting'
         })
@@ -57,8 +80,11 @@ export const setupSocketIO = (io) => {
     })
 
     // Evento: Unirse a sala
-    socket.on('room:join', (userId, roomCode, callback) => {
+    socket.on('room:join', (data, callback) => {
       try {
+        const { roomCode } = data
+        const userId = socket.userId
+
         const game = Game.findByRoomCode(roomCode)
         if (!game) {
           return callback({ success: false, error: 'Sala no encontrada' })
@@ -95,10 +121,10 @@ export const setupSocketIO = (io) => {
         callback({
           success: true,
           game: {
-            id: updatedGame.id,
-            room_code: updatedGame.room_code,
-            player1_id: updatedGame.player1_id,
-            player2_id: updatedGame.player2_id,
+            gameId: updatedGame.id,
+            roomCode: updatedGame.room_code,
+            player1Id: updatedGame.player1_id,
+            player2Id: updatedGame.player2_id,
             status: updatedGame.status,
             currentPlayer: updatedGame.player1_id
           }
