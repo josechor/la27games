@@ -10,7 +10,10 @@ export function SocketProvider({ children, token, userId }) {
   useEffect(() => {
     if (!token || !userId) return
 
-    const newSocket = io('http://localhost:3001', {
+    // En desarrollo usa localhost:3001, en producción usa la misma URL
+    const socketUrl = import.meta.env.DEV ? 'http://localhost:3001' : window.location.origin
+
+    const newSocket = io(socketUrl, {
       auth: { token },
       reconnection: true,
       reconnectionDelay: 1000,

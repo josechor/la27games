@@ -97,11 +97,77 @@ Jugador A                    Servidor                   Jugador B
 
 ## Estado actual del desarrollo
 
-- [ ] Paso 1: Configurar monorepo (package.json raiz + workspaces)
-- [ ] Paso 2: Backend base (Express + SQLite + auth JWT)
-- [ ] Paso 3: Backend Socket.io + sistema de salas
-- [ ] Paso 4: Frontend base (Vite + React + Tailwind)
-- [ ] Paso 5: Paginas Login/Register
-- [ ] Paso 6: Lobby con lista de juegos y sistema de salas
-- [ ] Paso 7: Tic-Tac-Toe con Socket.io
-- [ ] Paso 8: Build de produccion + servir desde Express
+- [x] Paso 1: Configurar monorepo (package.json raiz + workspaces)
+- [x] Paso 2: Backend base (Express + SQLite + auth JWT)
+- [x] Paso 3: Backend Socket.io + sistema de salas
+- [x] Paso 4: Frontend base (Vite + React + Tailwind)
+- [x] Paso 5: Paginas Login/Register
+- [x] Paso 6: Lobby con lista de juegos y sistema de salas
+- [x] Paso 7: Tic-Tac-Toe con Socket.io
+- [x] Paso 8: Build de produccion + servir desde Express
+- [x] README.md completado con documentacion completa
+
+## Resumen de lo implementado
+
+### Backend (server/)
+- **Express + Socket.io**: Servidor con escucha en puerto 3001
+- **SQLite**: Base de datos con tablas (users, games, game_moves)
+- **Auth**: JWT con bcrypt para hashing de contraseñas
+- **API REST**:
+  - `POST /api/auth/register` - Registro de usuarios
+  - `POST /api/auth/login` - Login y retorna JWT
+  - `GET /api/auth/me` - Datos del usuario autenticado
+  - `GET /api/rooms/available` - Salas disponibles
+- **Socket.io Events**:
+  - `room:create` - Crear sala con codigo unico (6 caracteres)
+  - `room:join` - Unirse a sala existente
+  - `room:status` - Actualizaciones de estado (waiting → playing → finished)
+  - `game:start` - Iniciar partida (asigna turnos)
+  - `game:move` - Validar movimiento y broadcast
+  - `game:update` - Actualizar tablero en tiempo real
+  - `game:win` - Notificacion de victoria
+  - `game:draw` - Notificacion de empate
+  - `game:replay` - Solicitar revancha
+
+### Frontend (client/)
+- **React + Vite**: Build rápido, puerto 5178
+- **Tailwind CSS**: Estilos oscuros y responsivos
+- **Socket.io-client**: Conexion automática con reconexion
+- **Contextos**:
+  - `AuthContext`: register, login, logout, me, isAuthenticated
+  - `SocketContext`: emit, on, connected, socket.io operations
+- **Páginas**:
+  - `LoginPage`: Login con usuario/contraseña
+  - `RegisterPage`: Registro con validaciones
+  - `LobbyPage`: Sala de espera con lista de juegos
+  - `TicTacToePage`: Interfaz del juego Tic-Tac-Toe
+- **Componentes**:
+  - `CreateRoomModal`: Crear nueva sala
+  - `JoinRoomModal`: Unirse a sala existente
+  - `TicTacToeBoard`: Tablero 3x3 interactivo
+- **Utilidades**:
+  - `gameUtils.js`: calculateWinner, isBoardFull, getNextPlayer
+
+### Tic-Tac-Toe (Juego completado)
+- Tablero 3x3 sincronizado en tiempo real
+- Validacion de movimientos (casilla ocupada, turno actual)
+- Deteccion de 8 combinaciones ganadoras
+- Deteccion de empate
+- Panel de informacion con turnos y estado
+- Opcion de revancha
+
+### Produccion
+- Build del cliente: `npm run build --workspace=client` → `client/dist/`
+- Express sirve `client/dist/` como archivos estaticos
+- SocketContext adaptado para usar `window.location.origin` en prod
+- README.md con instrucciones completas de setup y deployment
+- Documentacion de variables de entorno y acceso remoto
+
+## Proximos pasos opcionales
+
+- Implementar mas juegos (Pong, Snake, Trivia, Tetris)
+- Sistema de puntuacion/ranking
+- Salas privadas con contraseña
+- Chat en tiempo real
+- Avatares y perfiles de usuario
+- Historial de partidas y estadisticas
