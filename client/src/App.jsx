@@ -4,6 +4,7 @@ import { SocketProvider } from './context/SocketContext'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { LobbyPage } from './pages/LobbyPage'
+import { TicTacToePage } from './pages/TicTacToePage'
 
 function AppContent() {
   const { user, token, loading, isAuthenticated, me } = useContext(AuthContext)
@@ -52,20 +53,10 @@ function AppContent() {
   return (
     <SocketProvider token={token} userId={user.id}>
       {currentGame ? (
-        // Aquí irá el componente del juego (Paso 7)
-        <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">
-          <div className="text-center">
-            <h1 className="text-4xl font-bold mb-4">Juego en progreso</h1>
-            <p className="text-gray-400 mb-4">Game ID: {currentGame.gameId}</p>
-            <p className="text-gray-400">Room Code: {currentGame.roomCode}</p>
-            <button
-              onClick={() => setCurrentGame(null)}
-              className="mt-6 bg-red-600 hover:bg-red-700 px-6 py-2 rounded-lg transition"
-            >
-              Volver al Lobby
-            </button>
-          </div>
-        </div>
+        <TicTacToePage
+          game={currentGame}
+          onBackToLobby={() => setCurrentGame(null)}
+        />
       ) : (
         <LobbyPage onGameStart={setCurrentGame} />
       )}
